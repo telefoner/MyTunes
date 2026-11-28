@@ -6,7 +6,8 @@ import be.Song;
 import bll.MusicPlayer;
 import bll.PlaylistLogic;
 import bll.SongLogic;
-import javafx.animation.RotateTransition;
+import javafx.animation.*;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -20,12 +21,11 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseDragEvent;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.media.MediaPlayer;
 import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import javafx.animation.Animation;
-import javafx.animation.Interpolator;
 
 import java.io.IOException;
 import java.util.List;
@@ -48,6 +48,21 @@ public class Controller {
     @FXML
     private TextField filterFieldInput;
 
+    @FXML
+    private TableColumn<Playlist, String> playlistNameColumn;
+
+    @FXML
+    private TableColumn<Song, String> sipTitleColumn;
+
+    @FXML
+    private TableColumn<Song, String> sipArtistColumn;
+
+    @FXML
+    private TableColumn<Playlist, Integer> playlistSongsAmount;
+
+    @FXML
+    private TableColumn<Song, Integer> sipTimeColumn;
+
 
     public enum WindowMode{
         create, edit
@@ -56,6 +71,8 @@ public class Controller {
     private RotateTransition rotation;
 
     private final ObservableList<Song> allSongs = FXCollections.observableArrayList();
+    private final ObservableList<Playlist> allPlaylists = FXCollections.observableArrayList();
+    private final ObservableList<Song> songsInPlaylistList = FXCollections.observableArrayList();
 
     private final FilteredList<Song> filteredSongs = new FilteredList<>(allSongs, song -> true);
 
@@ -65,6 +82,8 @@ public class Controller {
 
     @FXML
     private Slider timeSlider;
+
+    private Timeline sliderTimer;
 
     @FXML
     private TableView<Playlist> playlistList;
@@ -90,20 +109,28 @@ public class Controller {
     @FXML
     private Circle vinyl;
 
+
     private final SongLogic songLogic = new SongLogic();
     private final MusicPlayer musicPlayer = new MusicPlayer();
     private final PlaylistLogic playlistLogic = new PlaylistLogic();
 
 
-    public void openSongWindow(WindowMode mode){
+    public void openSongWindow(WindowMode mode, Song song){
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("song-view.fxml"));
             Scene scene = new Scene(fxmlLoader.load(), 600, 400);
             Stage stage = new Stage();
             SongController controller = fxmlLoader.getController();
-            controller.setMode(mode, stage);
+            controller.setMode(mode, stage, song);
             stage.setScene(scene);
             stage.setResizable(false);
+            stage.setOnHidden(event -> {
+                try {
+                    loadSongs();
+                } catch (MyTunesException e) {
+                    showError(e.getMessage());
+                }
+            });
             stage.show();
         }
         catch(IOException e){
@@ -111,15 +138,22 @@ public class Controller {
         }
     }
 
-    public void openPlaylistWindow(Controller.WindowMode mode){
+    public void openPlaylistWindow(Controller.WindowMode mode, Playlist playlist){
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("playlist-view.fxml"));
             Scene scene = new Scene(fxmlLoader.load(), 600, 400);
             Stage stage = new Stage();
             PlaylistController controller = fxmlLoader.getController();
-            controller.setMode(mode, stage);
+            controller.setMode(mode, stage, playlist);
             stage.setScene(scene);
             stage.setResizable(false);
+            stage.setOnHidden(event -> {
+                try {
+                    loadPlaylists();
+                } catch (MyTunesException e) {
+                    showError(e.getMessage());
+                }
+            });
             stage.show();
         }
         catch(IOException e){
@@ -136,23 +170,53 @@ public class Controller {
         rotation.setCycleCount(Animation.INDEFINITE);
         rotation.setInterpolator(Interpolator.LINEAR);
 
+        sliderTimer = new Timeline(
+                new KeyFrame(Duration.seconds(0.5), event -> {
+                    if (!timeSlider.isValueChanging()) {
+                        timeSlider.setMax(musicPlayer.getTotalTime());
+                        timeSlider.setValue(musicPlayer.getCurrentTime());
+                    }
+                })
+        );
+
+        sliderTimer.setCycleCount(Animation.INDEFINITE);
+        sliderTimer.play();
+        //set column values for songs
         titleColumnSongs.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTitle()));
-
         artistColumnSongs.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getArtist()));
-
-        genreColumnSongs.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getGenre()));
-
+        genreColumnSongs.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getCategory()));
         timeColumnSong.setCellValueFactory(cell -> new SimpleStringProperty(String.valueOf(cell.getValue().getDurationSeconds())));
+        //set column values for playlists
+        playlistNameColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getName()));
+        playlistSongsAmount.setCellValueFactory(cell -> new SimpleObjectProperty(cell.getValue().getSongCount()));
+        //set column values for songs in playlist!!!!!!!
+        sipArtistColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getArtist()));
+        sipTitleColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTitle()));
+        sipTimeColumn.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().getDurationSeconds()));
 
         SortedList<Song> sortedSongs = new SortedList<>(filteredSongs);
 
         sortedSongs.comparatorProperty().bind(songsList.comparatorProperty());
 
         songsList.setItems(sortedSongs);
+        songsInPlaylist.setItems(songsInPlaylistList);
+        playlistList.setItems(allPlaylists);
 
-        allSongs.addAll(
-                new Song("Kill the teenager!", "Orgasm nostradamusa", "Punk", 300,"fsmfsdgml/fsdsf")
-        );
+        try {
+            loadSongs();
+        } catch (MyTunesException e) {
+            showError(e.getMessage());
+        }
+        try {
+            loadPlaylists();
+        } catch (MyTunesException e) {
+            showError(e.getMessage());
+        }
+        try {
+            loadSongsInPlaylist();
+        } catch (MyTunesException e) {
+            showError(e.getMessage());
+        }
     }
 
     @FXML
@@ -168,11 +232,19 @@ public class Controller {
     @FXML
     private void btnPlayClicked(ActionEvent actionEvent) {
         try {
-            playSelectedSong();
+            if (musicPlayer.isPlaying()) {
+                musicPlayer.pause();
+            } else if (musicPlayer.getCurrentSong() != null) {
+                musicPlayer.resume();
+            } else {
+                playSelectedSong();
+            }
+
+            updatePlayerInfo();
+
         } catch (MyTunesException e) {
             showError(e.getMessage());
         }
-        updatePlayerInfo();
     }
 
     @FXML
@@ -201,7 +273,7 @@ public class Controller {
         musicPlayer.seek(timeSlider.getValue());
     }
 
-    @FXML
+    @Deprecated
     private void onTextInput(ActionEvent actionEvent) {
         btnSearchClicked(actionEvent);
     }
@@ -209,7 +281,7 @@ public class Controller {
 
     @FXML
     private void btnNewSongsClicked(ActionEvent actionEvent) {
-        openSongWindow(WindowMode.create);
+        openSongWindow(WindowMode.create, null);
     }
 
     @FXML
@@ -240,6 +312,7 @@ public class Controller {
         try {
             playlistLogic.addSongToPlaylist(playlist, song);
             loadPlaylists();
+            loadSongsInPlaylist();
         } catch (MyTunesException e) {
             showError(e.getMessage());
         }
@@ -297,6 +370,14 @@ public class Controller {
             playClickedSong();
         }
     }
+    @FXML
+    private void playlistListClicked(MouseEvent event) {
+        try {
+            loadSongsInPlaylist();
+        } catch (MyTunesException e) {
+            showError(e.getMessage());
+        }
+    }
 
     @FXML
     private void btnDownClicked(ActionEvent actionEvent) {
@@ -327,27 +408,27 @@ public class Controller {
 
     @FXML
     private void btnNewPlaylstClicked(ActionEvent actionEvent) {
-        openPlaylistWindow(WindowMode.create);
+        openPlaylistWindow(WindowMode.create, null);
     }
 
     @FXML
     private void btnEditPlaylstClicked(ActionEvent actionEvent) {
-        openPlaylistWindow(WindowMode.edit);
+        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
+        openPlaylistWindow(WindowMode.edit, playlist);
     }
 
     @FXML
     private void btnDelSongPlaylstClicked(ActionEvent actionEvent) {
         Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
-        if (playlist == null) {
-            showError("Select a playlist first.");
-            return;
-        }
-        if (!showConfirmation("Delete the playlist \"" + playlist.getName() + "\"?")) {
+        Song song = songsInPlaylist.getSelectionModel().getSelectedItem();
+        if (playlist == null || song == null) {
+            showError("Select a song in \"Songs in playlist\" first.");
             return;
         }
         try {
-            playlistLogic.deletePlaylist(playlist);
+            playlistLogic.removeSongFromPlaylist(playlist, song);
             loadPlaylists();
+            loadSongsInPlaylist();
         } catch (MyTunesException e) {
             showError(e.getMessage());
         }
@@ -360,7 +441,7 @@ public class Controller {
             showError("Select a song first.");
             return;
         }
-        openSongWindow(WindowMode.edit);
+        openSongWindow(WindowMode.edit, song);
     }
 
     private boolean showConfirmation(String question) {
@@ -372,7 +453,7 @@ public class Controller {
         return answer.isPresent() && answer.get() == ButtonType.OK;
     }
 
-    private void showError(String message) {
+    public static void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("MyTunes");
         alert.setHeaderText(null);
@@ -410,19 +491,24 @@ public class Controller {
     }
 
     private void loadPlaylists() throws MyTunesException {
-        Playlist selected = playlistList.getSelectionModel().getSelectedItem();
-        playlistList.getItems().setAll(playlistLogic.getAllPlaylists());
-
-        if (selected != null) {
-            for (Playlist playlist : playlistList.getItems()) {
-                if (playlist.getId() == selected.getId()) {
-                    playlistList.getSelectionModel().select(playlist);
-                }
-            }
-        }
+        int index = playlistList.getSelectionModel().getSelectedIndex();  //remember which playlist is chosen
+        allPlaylists.setAll(playlistLogic.getAllPlaylists());             //update playlist
+        playlistList.getSelectionModel().select(index);                   //choose it agaim
+        loadSongsInPlaylist();                                            //update table with songs in playlist
     }
     private void loadSongs() throws MyTunesException {
-        songsList.getItems().setAll(songLogic.searchSongs(filterFieldInput.getText()));
+        allSongs.setAll(songLogic.searchSongs(filterFieldInput.getText()));
+    }
+
+    private void loadSongsInPlaylist() throws MyTunesException {
+        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
+
+        if (playlist == null) {
+            songsInPlaylistList.clear();
+            return;
+        }
+
+        songsInPlaylistList.setAll(playlist.getSongs());
     }
 
     private void playClickedSong() {

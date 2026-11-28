@@ -1,6 +1,10 @@
 package gui;
 
+import be.MyTunesException;
+import be.Playlist;
+import be.Song;
 import bll.PlaylistLogic;
+import bll.SongLogic;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -11,32 +15,49 @@ import javafx.stage.Stage;
 public class PlaylistController {
     private Controller.WindowMode mode;
 
-    private String playlistName;
-
     @FXML
     private TextField inputPlaylistName;
 
     @FXML
     private Label playlistLbl;
+
     @FXML
     private Button btnCancel;
+
     @FXML
     private Button btnSave;
 
-    public void setMode(Controller.WindowMode mode, Stage stage) {
+    private Playlist playlist;
+
+    PlaylistLogic playlistLogic = new PlaylistLogic();
+
+    public void setMode(Controller.WindowMode mode, Stage stage, Playlist playlist) {
         this.mode = mode;
+        this.playlist = playlist;
         if (mode == Controller.WindowMode.create) {
             stage.setTitle("Add a playlist");
             inputPlaylistName.setText("");
         } else {
             stage.setTitle("Edit existing playlist");
-            inputPlaylistName.setText(playlistName);
+            inputPlaylistName.setText(playlist.getName());
             playlistLbl.setText("Edit existing playlist");
         }
     }
 
     @FXML
-    public void btnSaveClicked(ActionEvent actionEvent) {
+    public void btnSaveClicked(ActionEvent actionEvent) throws MyTunesException {
+        String name = inputPlaylistName.getText();
+        if (mode == Controller.WindowMode.create) {
+
+            Playlist newPlaylist = new Playlist(
+                    name
+            );
+            playlistLogic.createPlaylist(newPlaylist);
+
+        } else {
+            playlist.setName(name);
+            playlistLogic.renamePlaylist(playlist);
+        }
         ((Stage)btnSave.getScene().getWindow()).close();
     }
 

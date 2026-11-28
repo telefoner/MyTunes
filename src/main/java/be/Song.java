@@ -4,15 +4,15 @@ public class Song {
     private int id;
     private String title;
     private String artist;
-    private String genre;
+    private String category;
     private int durationSeconds;
     private String filePath;
 
-    public Song(int id, String title, String artist, String genre, int durationSeconds, String filePath) {
+    public Song(int id, String title, String artist, String category, int durationSeconds, String filePath) {
         this.id = id;
         this.title = title;
         this.artist = artist;
-        this.genre = genre;
+        this.category = category;
         this.durationSeconds = durationSeconds;
         this.filePath = filePath;
     }
@@ -45,12 +45,12 @@ public class Song {
         this.artist = artist;
     }
 
-    public String getGenre(){
-        return genre;
+    public String getCategory(){
+        return category;
     }
 
-    public void setGenre( String genre ){
-        this.genre = genre;
+    public void setCategory( String category ){
+        this.category = category;
     }
 
     public int getDurationSeconds(){

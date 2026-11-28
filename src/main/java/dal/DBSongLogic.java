@@ -44,7 +44,7 @@ public class DBSongLogic {
             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             statement.setString(1, song.getTitle());
             statement.setString(2, song.getArtist());
-            statement.setString(3, song.getGenre());
+            statement.setString(3, song.getCategory());
             statement.setInt(4, song.getDurationSeconds());
             statement.setString(5, song.getFilePath());
             statement.executeUpdate();
@@ -66,7 +66,7 @@ public class DBSongLogic {
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, song.getTitle());
             statement.setString(2, song.getArtist());
-            statement.setString(3, song.getGenre());
+            statement.setString(3, song.getCategory());
             statement.setInt(4, song.getDurationSeconds());
             statement.setString(5, song.getFilePath());
             statement.setInt(6, song.getId());

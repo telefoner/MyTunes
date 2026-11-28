@@ -1,5 +1,7 @@
 package gui;
 
+import be.Song;
+import bll.SongLogic;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -29,7 +31,7 @@ public class SongController {
     private TextField fileField;
 
     @FXML
-    private ComboBox genreField;
+    private ComboBox<String> genreField;
 
     @FXML
     private Button btnCancel;
@@ -37,31 +39,30 @@ public class SongController {
     @FXML
     private Button btnSave;
 
-    private String title;
-    private String artist;
-    private String genre;
-    private double time;
-    private String path;
+    private Song song;
 
     private Controller.WindowMode mode;
 
+    SongLogic songLogic = new SongLogic();
 
-    public void setMode(Controller.WindowMode mode, Stage stage){
+    public void setMode(Controller.WindowMode mode, Stage stage, Song song){
         this.mode = mode;
+        this.song = song;
         if (mode == Controller.WindowMode.create) {
             stage.setTitle("Add new song");
-            titleField.setText("");
-            artistField.setText("");
-            timeField.setText("");
-            fileField.setText("");
+            titleField.clear();
+            artistField.clear();
+            genreField.setValue(null);
+            timeField.clear();
+            fileField.clear();
         } else {
             stage.setTitle("Edit existing song");
             lblSong.setText("Edit existing song");
-            titleField.setText(title);
-            artistField.setText(artist);
-            genreField.setValue(genre);
-            timeField.setText(Double.toString(time));
-            fileField.setText(path);
+            titleField.setText(song.getTitle());
+            artistField.setText(song.getArtist());
+            genreField.setValue(song.getCategory());
+            timeField.setText(Integer.toString(song.getDurationSeconds()));
+            fileField.setText(song.getFilePath());
         }
 
     }
@@ -71,8 +72,41 @@ public class SongController {
     }
     @FXML
     private void saveBtnClicked(ActionEvent actionEvent) {
+        try {
+            String title = titleField.getText();
+            String artist = artistField.getText();
+            String category = genreField.getValue().toString();
+            int duration = Integer.parseInt(timeField.getText());
+            String filePath = fileField.getText();
 
-        ((Stage)btnSave.getScene().getWindow()).close();
+            if (mode == Controller.WindowMode.create) {
+
+                Song newSong = new Song(
+                        title,
+                        artist,
+                        category,
+                        duration,
+                        filePath
+                );
+
+                songLogic.createSong(newSong);
+
+            } else {
+
+                song.setTitle(title);
+                song.setArtist(artist);
+                song.setCategory(category);
+                song.setDurationSeconds(duration);
+                song.setFilePath(filePath);
+
+                songLogic.updateSong(song);
+            }
+            ((Stage) btnSave.getScene().getWindow()).close();
+        } catch (NumberFormatException e) {
+            Controller.showError("Duration must be a valid number.");
+        } catch (be.MyTunesException e){
+            Controller.showError(e.getMessage());
+        }
     }
 
     @FXML

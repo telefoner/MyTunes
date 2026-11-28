@@ -146,13 +146,13 @@
                </font>
             </Label>
 
-            <TableView fx:id="playlistList" prefHeight="465.0" prefWidth="219.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #cfd2cd; -fx-padding: 0; -fx-table-cell-border-color: transparent; -fx-table-header-border-color: transparent;">
+            <TableView fx:id="playlistList" onMouseClicked="#playlistListClicked" prefHeight="465.0" prefWidth="219.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #cfd2cd; -fx-padding: 0; -fx-table-cell-border-color: transparent; -fx-table-header-border-color: transparent;">
                <VBox.margin>
                   <Insets left="10.0" right="10.0" />
                </VBox.margin>
                <columns>
-                  <TableColumn editable="false" prefWidth="168.00000038146973" sortable="false" text="Name" />
-                  <TableColumn editable="false" minWidth="0.0" prefWidth="52.79998779296875" text="Songs" />
+                  <TableColumn fx:id="playlistNameColumn" editable="false" prefWidth="168.00000038146973" sortable="false" text="Name" />
+                  <TableColumn fx:id="playlistSongsAmount" editable="false" minWidth="0.0" prefWidth="52.79998779296875" text="Songs" />
                </columns>
             </TableView>
 
@@ -177,9 +177,9 @@
 
                   <TableView fx:id="songsInPlaylist" onMouseClicked="#songsInPlaylistClicked" prefHeight="438.0" prefWidth="260.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #cfd2cd; -fx-padding: 0; -fx-table-cell-border-color: transparent; -fx-table-header-border-color: transparent;">
                      <columns>
-                        <TableColumn editable="false" prefWidth="145.5999755859375" text="Title" />
-                        <TableColumn editable="false" prefWidth="62.4000244140625" text="Artist" />
-                        <TableColumn editable="false" prefWidth="54.39996337890625" text="Time" />
+                        <TableColumn fx:id="sipTitleColumn" editable="false" prefWidth="145.5999755859375" text="Title" />
+                        <TableColumn fx:id="sipArtistColumn" editable="false" prefWidth="62.4000244140625" text="Artist" />
+                        <TableColumn fx:id="sipTimeColumn" editable="false" prefWidth="54.39996337890625" text="Time" />
                      </columns></TableView>
 
                   <Button mnemonicParsing="false" onAction="#btnSongToPlaylist" style="-fx-background-radius: 5; -fx-background-color: cfd2cd;" text="←">

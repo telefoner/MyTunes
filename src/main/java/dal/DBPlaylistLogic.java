@@ -52,10 +52,10 @@ public class DBPlaylistLogic {
     }
 
     // Makes a new, empty playlist
-    public void createPlaylist(String name) throws MyTunesException {
+    public void createPlaylist(Playlist playlist) throws MyTunesException {
         try (Connection connection = DBConnector.getConnection()) {
             PreparedStatement statement = connection.prepareStatement("INSERT INTO Playlists (Name) VALUES (?)");
-            statement.setString(1, name);
+            statement.setString(1, playlist.getName());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new MyTunesException("Could not create the playlist.\n" + e.getMessage());

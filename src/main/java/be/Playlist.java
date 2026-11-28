@@ -38,7 +38,7 @@ public class Playlist {
         return songs;
     }
 
-    public int getSongCount(){
+    public int getSongCount() {
         return songs.size();
     }
 

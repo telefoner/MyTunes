@@ -31,14 +31,13 @@ public class PlaylistLogic {
         return dbPlaylistLogic.getAllPlaylists();
     }
 
-    public void createPlaylist(String name) throws MyTunesException {
-        checkName(name);
-        dbPlaylistLogic.createPlaylist(name.trim());
+    public void createPlaylist(Playlist playlist) throws MyTunesException {
+        checkName(playlist);
+        dbPlaylistLogic.createPlaylist(playlist);
     }
 
-    public void renamePlaylist(Playlist playlist, String newName) throws MyTunesException {
-        checkName(newName);
-        playlist.setName(newName.trim());
+    public void renamePlaylist(Playlist playlist) throws MyTunesException {
+        checkName(playlist);
         dbPlaylistLogic.updatePlaylist(playlist);
     }
 
@@ -66,8 +65,8 @@ public class PlaylistLogic {
         dbPlaylistLogic.removeSongFromPlaylist(playlist, song);
     }
 
-    private void checkName(String name) throws MyTunesException {
-        if (name == null || name.isEmpty()) {
+    private void checkName(Playlist playlist) throws MyTunesException {
+        if (playlist == null || playlist.getName().isEmpty()) {
             throw new MyTunesException("Please enter a name for the playlist.");
         }
     }
