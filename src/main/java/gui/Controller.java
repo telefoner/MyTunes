@@ -61,7 +61,7 @@ public class Controller {
     private TableColumn<Playlist, Integer> playlistSongsAmount;
 
     @FXML
-    private TableColumn<Song, Integer> sipTimeColumn;
+    private TableColumn<Song, String> sipTimeColumn;
 
 
     public enum WindowMode{
@@ -171,12 +171,7 @@ public class Controller {
         rotation.setInterpolator(Interpolator.LINEAR);
 
         sliderTimer = new Timeline(
-                new KeyFrame(Duration.seconds(0.5), event -> {
-                    if (!timeSlider.isValueChanging()) {
-                        timeSlider.setMax(musicPlayer.getTotalTime());
-                        timeSlider.setValue(musicPlayer.getCurrentTime());
-                    }
-                })
+                new KeyFrame(Duration.seconds(0.5), event -> updatePlayerInfo())
         );
 
         sliderTimer.setCycleCount(Animation.INDEFINITE);
@@ -185,14 +180,14 @@ public class Controller {
         titleColumnSongs.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTitle()));
         artistColumnSongs.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getArtist()));
         genreColumnSongs.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getCategory()));
-        timeColumnSong.setCellValueFactory(cell -> new SimpleStringProperty(String.valueOf(cell.getValue().getDurationSeconds())));
+        timeColumnSong.setCellValueFactory(cell -> new SimpleStringProperty(Song.formatTime(cell.getValue().getDurationSeconds())));
         //set column values for playlists
         playlistNameColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getName()));
         playlistSongsAmount.setCellValueFactory(cell -> new SimpleObjectProperty(cell.getValue().getSongCount()));
         //set column values for songs in playlist!!!!!!!
         sipArtistColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getArtist()));
         sipTitleColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTitle()));
-        sipTimeColumn.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().getDurationSeconds()));
+        sipTimeColumn.setCellValueFactory(cell -> new SimpleStringProperty(Song.formatTime(cell.getValue().getDurationSeconds())));
 
         SortedList<Song> sortedSongs = new SortedList<>(filteredSongs);
 
@@ -257,25 +252,24 @@ public class Controller {
         updatePlayerInfo();
     }
     private void playSelectedSong() throws MyTunesException {
-        List<Song> songs = songsList.getItems();
-        if (songs.isEmpty()) {
-            return;   // nothing to play
+        TableView<Song> table = lastClickedSongTable;
+        if (table == null) {
+            table = songsList;
         }
-        int index = songsList.getSelectionModel().getSelectedIndex();
+        List<Song> songs = table.getItems();
+        if (songs.isEmpty()) {
+            return;
+        }
+        int index = table.getSelectionModel().getSelectedIndex();
         if (index < 0) {
-            index = 0;   // nothing selected: start with the first song
+            index = 0;   // if nothing is selected we start from first song in the list
         }
         musicPlayer.playSongs(songs, index);
     }
 
     @FXML
-    private void timeSet(MouseDragEvent mouseDragEvent) {
+    private void timeSet(MouseEvent event) {
         musicPlayer.seek(timeSlider.getValue());
-    }
-
-    @Deprecated
-    private void onTextInput(ActionEvent actionEvent) {
-        btnSearchClicked(actionEvent);
     }
 
 
@@ -295,6 +289,7 @@ public class Controller {
         try {
             playlistLogic.moveSongUp(playlist, index);
             loadPlaylists();
+            musicPlayer.reset(); // this made so whenever the position of song changes, the actual song playlist will also change
             songsInPlaylist.getSelectionModel().select(Math.max(index - 1, 0));   // keep the moved song selected
         } catch (MyTunesException e) {
             showError(e.getMessage());
@@ -329,6 +324,8 @@ public class Controller {
             return;
         }
         try {
+            musicPlayer.reset();
+            updatePlayerInfo();
             songLogic.deleteSong(song);
             loadSongs();
             loadPlaylists();
@@ -390,6 +387,7 @@ public class Controller {
         try {
             playlistLogic.moveSongDown(playlist, index);
             loadPlaylists();
+            musicPlayer.reset();
             int lastIndex = songsInPlaylist.getItems().size() - 1;
             songsInPlaylist.getSelectionModel().select(Math.min(index + 1, lastIndex));   // keep the moved song selected
         } catch (MyTunesException e) {

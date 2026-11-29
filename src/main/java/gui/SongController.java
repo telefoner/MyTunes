@@ -1,5 +1,6 @@
 package gui;
 
+import be.MyTunesException;
 import be.Song;
 import bll.SongLogic;
 import javafx.event.ActionEvent;
@@ -43,6 +44,8 @@ public class SongController {
 
     private Controller.WindowMode mode;
 
+    private int durationSeconds;
+
     SongLogic songLogic = new SongLogic();
 
     public void setMode(Controller.WindowMode mode, Stage stage, Song song){
@@ -61,7 +64,7 @@ public class SongController {
             titleField.setText(song.getTitle());
             artistField.setText(song.getArtist());
             genreField.setValue(song.getCategory());
-            timeField.setText(Integer.toString(song.getDurationSeconds()));
+            timeField.setText(song.formatTime(song.getDurationSeconds()));
             fileField.setText(song.getFilePath());
         }
 
@@ -69,6 +72,7 @@ public class SongController {
 
     public void initialize(){
         genreField.getItems().addAll("EDM", "Rock", "Metal", "Punk", "Pop", "Rap", "RNB", "Classic", "Lo-Fi", "Noise", "Jazz", "Blues", "Country", "Other");
+        timeField.setEditable(false);
     }
     @FXML
     private void saveBtnClicked(ActionEvent actionEvent) {
@@ -76,7 +80,7 @@ public class SongController {
             String title = titleField.getText();
             String artist = artistField.getText();
             String category = genreField.getValue().toString();
-            int duration = Integer.parseInt(timeField.getText());
+            int duration = durationSeconds;
             String filePath = fileField.getText();
 
             if (mode == Controller.WindowMode.create) {
@@ -102,8 +106,6 @@ public class SongController {
                 songLogic.updateSong(song);
             }
             ((Stage) btnSave.getScene().getWindow()).close();
-        } catch (NumberFormatException e) {
-            Controller.showError("Duration must be a valid number.");
         } catch (be.MyTunesException e){
             Controller.showError(e.getMessage());
         }
@@ -124,6 +126,13 @@ public class SongController {
 
         if (file != null) {
             fileField.setText(file.getAbsolutePath());
+        }
+        try {
+            durationSeconds = songLogic.getAudioDuration(file);
+            timeField.setText(Song.formatTime(durationSeconds));
+        }
+        catch(MyTunesException e){
+            e.getMessage();
         }
     }
 }

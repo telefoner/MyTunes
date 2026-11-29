@@ -91,7 +91,7 @@
 
             <VBox fillWidth="false" prefHeight="86.0" prefWidth="372.0">
                <children>
-                  <Slider fx:id="timeSlider" blendMode="HARD_LIGHT" onMouseDragReleased="#timeSet" prefHeight="14.0" prefWidth="352.0">
+                  <Slider fx:id="timeSlider" blendMode="HARD_LIGHT" onMouseReleased="#timeSet" prefHeight="14.0" prefWidth="352.0">
                      <VBox.margin>
                         <Insets right="10.0" top="13.0" />
                      </VBox.margin>

@@ -4,6 +4,10 @@ import be.MyTunesException;
 import be.Song;
 import dal.DBSongLogic;
 
+import org.jaudiotagger.audio.AudioFile;
+import org.jaudiotagger.audio.AudioFileIO;
+
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,6 +63,15 @@ public class SongLogic {
         }
         if (song.getFilePath().isEmpty()) {
             throw new MyTunesException("Please choose a music file.");
+        }
+    }
+
+    public int getAudioDuration(File file) throws MyTunesException {
+        try {
+            AudioFile audioFile = AudioFileIO.read(file);
+            return audioFile.getAudioHeader().getTrackLength();
+        } catch (Exception e) {
+            throw new MyTunesException("can't read the length of this file.");
         }
     }
 }

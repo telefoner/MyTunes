@@ -118,6 +118,13 @@ public class MusicPlayer {
         }
         playing = false;
     }
+    // method reset is made, so if the song is deleted from list,
+    // user cannot play it again when pressing next song
+    public void reset() {
+        stop();            // stops song
+        songs.clear();     // forgets queue
+        currentIndex = 0;
+    }
 
     private void playCurrentSong() throws MyTunesException {
         stop();   // stop the song that is playing now (if there is one)
