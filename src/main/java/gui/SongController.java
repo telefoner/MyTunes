@@ -64,7 +64,8 @@ public class SongController {
             titleField.setText(song.getTitle());
             artistField.setText(song.getArtist());
             genreField.setValue(song.getCategory());
-            timeField.setText(song.formatTime(song.getDurationSeconds()));
+            durationSeconds = song.getDurationSeconds();
+            timeField.setText(song.formatTime(durationSeconds));
             fileField.setText(song.getFilePath());
         }
 
@@ -79,7 +80,10 @@ public class SongController {
         try {
             String title = titleField.getText();
             String artist = artistField.getText();
-            String category = genreField.getValue().toString();
+            String category = genreField.getValue();
+            if (category == null) {
+                category = "";
+            }
             int duration = durationSeconds;
             String filePath = fileField.getText();
 

@@ -64,6 +64,9 @@ public class SongLogic {
         if (song.getFilePath().isEmpty()) {
             throw new MyTunesException("Please choose a music file.");
         }
+        if (song.getCategory().isEmpty()) {
+            throw new MyTunesException("Please choose a genre of the song.");
+        }
     }
 
     public int getAudioDuration(File file) throws MyTunesException {
