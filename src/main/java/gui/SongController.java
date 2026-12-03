@@ -84,8 +84,18 @@ public class SongController {
             if (category == null) {
                 category = "";
             }
-            int duration = durationSeconds;
             String filePath = fileField.getText();
+
+            File file = new File(filePath);
+
+            if (!file.exists()) {
+                Controller.showError("Music file not found!");
+                return;
+            }
+
+            durationSeconds = songLogic.getAudioDuration(file);
+            timeField.setText(Song.formatTime(durationSeconds));
+            int duration = durationSeconds;
 
             if (mode == Controller.WindowMode.create) {
 
@@ -136,7 +146,7 @@ public class SongController {
             timeField.setText(Song.formatTime(durationSeconds));
         }
         catch(MyTunesException e){
-            e.getMessage();
+            Controller.showError(e.getMessage());
         }
     }
 }

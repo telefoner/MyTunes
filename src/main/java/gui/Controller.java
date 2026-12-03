@@ -11,7 +11,6 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -19,9 +18,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
-import javafx.scene.input.MouseDragEvent;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.media.MediaPlayer;
 import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
@@ -45,6 +42,7 @@ public class Controller {
 
     @FXML
     private TableColumn<Song, String> genreColumnSongs;
+
     @FXML
     private TextField filterFieldInput;
 
@@ -74,9 +72,6 @@ public class Controller {
     private final ObservableList<Playlist> allPlaylists = FXCollections.observableArrayList();
     private final ObservableList<Song> songsInPlaylistList = FXCollections.observableArrayList();
 
-    private final FilteredList<Song> filteredSongs = new FilteredList<>(allSongs, song -> true);
-
-    private boolean filterActive = false;
 
     private TableView<Song> lastClickedSongTable;
 
@@ -115,7 +110,7 @@ public class Controller {
     private final PlaylistLogic playlistLogic = new PlaylistLogic();
 
 
-    public void openSongWindow(WindowMode mode, Song song){
+    private void openSongWindow(WindowMode mode, Song song){
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("song-view.fxml"));
             Scene scene = new Scene(fxmlLoader.load(), 600, 400);
@@ -138,7 +133,7 @@ public class Controller {
         }
     }
 
-    public void openPlaylistWindow(Controller.WindowMode mode, Playlist playlist){
+    private void openPlaylistWindow(WindowMode mode, Playlist playlist){
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("playlist-view.fxml"));
             Scene scene = new Scene(fxmlLoader.load(), 600, 400);
@@ -189,7 +184,7 @@ public class Controller {
         sipTitleColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTitle()));
         sipTimeColumn.setCellValueFactory(cell -> new SimpleStringProperty(Song.formatTime(cell.getValue().getDurationSeconds())));
 
-        SortedList<Song> sortedSongs = new SortedList<>(filteredSongs);
+        SortedList<Song> sortedSongs = new SortedList<>(allSongs);
 
         sortedSongs.comparatorProperty().bind(songsList.comparatorProperty());
 
@@ -199,31 +194,12 @@ public class Controller {
 
         try {
             loadSongs();
-        } catch (MyTunesException e) {
-            showError(e.getMessage());
-        }
-        try {
             loadPlaylists();
         } catch (MyTunesException e) {
             showError(e.getMessage());
         }
-        try {
-            loadSongsInPlaylist();
-        } catch (MyTunesException e) {
-            showError(e.getMessage());
-        }
     }
-
-    @FXML
-    private void btnLastSong(ActionEvent actionEvent) {
-        try {
-            musicPlayer.previous();
-        } catch (MyTunesException e) {
-            e.printStackTrace();
-        }
-        updatePlayerInfo();
-    }
-
+//  PLAYER CONTROLS - Play, skip, last song
     @FXML
     private void btnPlayClicked(ActionEvent actionEvent) {
         try {
@@ -251,6 +227,56 @@ public class Controller {
         }
         updatePlayerInfo();
     }
+
+    @FXML
+    private void btnLastSong(ActionEvent actionEvent) {
+        try {
+            musicPlayer.previous();
+        } catch (MyTunesException e) {
+            e.printStackTrace();
+        }
+        updatePlayerInfo();
+    }
+
+//  PLAYLIST BUTTONS and functionality - New, edit, delete, choose playlist
+    @FXML
+    private void btnNewPlaylstClicked(ActionEvent actionEvent) {
+        openPlaylistWindow(WindowMode.create, null);
+    }
+
+    @FXML
+    private void btnDelPlaylstClicked(ActionEvent actionEvent) {
+        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
+        if (playlist == null) {
+            showError("Select a playlist first.");
+            return;
+        }
+        if (!showConfirmation("Delete the playlist \"" + playlist.getName() + "\"?")) {
+            return;
+        }
+        try {
+            playlistLogic.deletePlaylist(playlist);
+            loadPlaylists();
+        } catch (MyTunesException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    @FXML
+    private void btnEditPlaylstClicked(ActionEvent actionEvent) {
+        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
+        if (playlist == null) {
+            showError("Select a playlist first.");
+            return;
+        }
+        openPlaylistWindow(WindowMode.edit, playlist);
+    }
+
+    @FXML
+    private void playlistListClicked(MouseEvent event) {
+        loadSongsInPlaylist();
+    }
+
     private void playSelectedSong() throws MyTunesException {
         TableView<Song> table = lastClickedSongTable;
         if (table == null) {
@@ -307,12 +333,10 @@ public class Controller {
         try {
             playlistLogic.addSongToPlaylist(playlist, song);
             loadPlaylists();
-            loadSongsInPlaylist();
         } catch (MyTunesException e) {
             showError(e.getMessage());
         }
     }
-
     @FXML
     private void btnDelSongsClicked(ActionEvent actionEvent) {
         Song song = songsList.getSelectionModel().getSelectedItem();
@@ -335,24 +359,6 @@ public class Controller {
     }
 
     @FXML
-    private void btnDelPlaylstClicked(ActionEvent actionEvent) {
-        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
-        if (playlist == null) {
-            showError("Select a playlist first.");
-            return;
-        }
-        if (!showConfirmation("Delete the playlist \"" + playlist.getName() + "\"?")) {
-            return;
-        }
-        try {
-            playlistLogic.deletePlaylist(playlist);
-            loadPlaylists();
-        } catch (MyTunesException e) {
-            showError(e.getMessage());
-        }
-    }
-
-    @FXML
     private void songsInPlaylistClicked(MouseEvent event) {
         lastClickedSongTable = songsInPlaylist;
         if (event.getClickCount() == 2) {
@@ -365,14 +371,6 @@ public class Controller {
         lastClickedSongTable = songsList;
         if (event.getClickCount() == 2) {
             playClickedSong();
-        }
-    }
-    @FXML
-    private void playlistListClicked(MouseEvent event) {
-        try {
-            loadSongsInPlaylist();
-        } catch (MyTunesException e) {
-            showError(e.getMessage());
         }
     }
 
@@ -405,17 +403,6 @@ public class Controller {
     }
 
     @FXML
-    private void btnNewPlaylstClicked(ActionEvent actionEvent) {
-        openPlaylistWindow(WindowMode.create, null);
-    }
-
-    @FXML
-    private void btnEditPlaylstClicked(ActionEvent actionEvent) {
-        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
-        openPlaylistWindow(WindowMode.edit, playlist);
-    }
-
-    @FXML
     private void btnDelSongPlaylstClicked(ActionEvent actionEvent) {
         Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
         Song song = songsInPlaylist.getSelectionModel().getSelectedItem();
@@ -426,7 +413,6 @@ public class Controller {
         try {
             playlistLogic.removeSongFromPlaylist(playlist, song);
             loadPlaylists();
-            loadSongsInPlaylist();
         } catch (MyTunesException e) {
             showError(e.getMessage());
         }
@@ -491,14 +477,14 @@ public class Controller {
     private void loadPlaylists() throws MyTunesException {
         int index = playlistList.getSelectionModel().getSelectedIndex();  //remember which playlist is chosen
         allPlaylists.setAll(playlistLogic.getAllPlaylists());             //update playlist
-        playlistList.getSelectionModel().select(index);                   //choose it agaim
+        playlistList.getSelectionModel().select(index);                   //choose it again
         loadSongsInPlaylist();                                            //update table with songs in playlist
     }
     private void loadSongs() throws MyTunesException {
         allSongs.setAll(songLogic.searchSongs(filterFieldInput.getText()));
     }
 
-    private void loadSongsInPlaylist() throws MyTunesException {
+    private void loadSongsInPlaylist() {
         Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
 
         if (playlist == null) {
