@@ -2,9 +2,7 @@ package gui;
 
 import be.MyTunesException;
 import be.Playlist;
-import be.Song;
 import bll.PlaylistLogic;
-import bll.SongLogic;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -36,7 +34,6 @@ public class PlaylistController {
         this.playlist = playlist;
         if (mode == Controller.WindowMode.create) {
             stage.setTitle("Add a playlist");
-            inputPlaylistName.setText("");
         } else {
             stage.setTitle("Edit existing playlist");
             inputPlaylistName.setText(playlist.getName());

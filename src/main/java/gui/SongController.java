@@ -53,18 +53,12 @@ public class SongController {
         this.song = song;
         if (mode == Controller.WindowMode.create) {
             stage.setTitle("Add new song");
-            titleField.clear();
-            artistField.clear();
-            genreField.setValue(null);
-            timeField.clear();
-            fileField.clear();
         } else {
             stage.setTitle("Edit existing song");
             lblSong.setText("Edit existing song");
             titleField.setText(song.getTitle());
             artistField.setText(song.getArtist());
             genreField.setValue(song.getCategory());
-            durationSeconds = song.getDurationSeconds();
             timeField.setText(song.formatTime(durationSeconds));
             fileField.setText(song.getFilePath());
         }
@@ -120,7 +114,7 @@ public class SongController {
                 songLogic.updateSong(song);
             }
             ((Stage) btnSave.getScene().getWindow()).close();
-        } catch (be.MyTunesException e){
+        } catch (MyTunesException e){
             Controller.showError(e.getMessage());
         }
     }
@@ -140,6 +134,8 @@ public class SongController {
 
         if (file != null) {
             fileField.setText(file.getAbsolutePath());
+        } else {
+            return;
         }
         try {
             durationSeconds = songLogic.getAudioDuration(file);
@@ -149,4 +145,6 @@ public class SongController {
             Controller.showError(e.getMessage());
         }
     }
+
+    
 }

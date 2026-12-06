@@ -179,7 +179,7 @@ public class Controller {
         //set column values for playlists
         playlistNameColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getName()));
         playlistSongsAmount.setCellValueFactory(cell -> new SimpleObjectProperty(cell.getValue().getSongCount()));
-        //set column values for songs in playlist!!!!!!!
+        //set column values for songs in playlist!
         sipArtistColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getArtist()));
         sipTitleColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTitle()));
         sipTimeColumn.setCellValueFactory(cell -> new SimpleStringProperty(Song.formatTime(cell.getValue().getDurationSeconds())));
@@ -238,7 +238,13 @@ public class Controller {
         updatePlayerInfo();
     }
 
+    @FXML
+    private void timeSet(MouseEvent event) {
+        musicPlayer.seek(timeSlider.getValue());
+    }
+
 //  PLAYLIST BUTTONS and functionality - New, edit, delete, choose playlist
+
     @FXML
     private void btnNewPlaylstClicked(ActionEvent actionEvent) {
         openPlaylistWindow(WindowMode.create, null);
@@ -277,6 +283,8 @@ public class Controller {
         loadSongsInPlaylist();
     }
 
+//  Interacting with songs
+
     private void playSelectedSong() throws MyTunesException {
         TableView<Song> table = lastClickedSongTable;
         if (table == null) {
@@ -294,49 +302,20 @@ public class Controller {
     }
 
     @FXML
-    private void timeSet(MouseEvent event) {
-        musicPlayer.seek(timeSlider.getValue());
-    }
-
-
-    @FXML
     private void btnNewSongsClicked(ActionEvent actionEvent) {
         openSongWindow(WindowMode.create, null);
     }
 
     @FXML
-    private void btnUpClicked(ActionEvent actionEvent) {
-        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
-        int index = songsInPlaylist.getSelectionModel().getSelectedIndex();
-        if (playlist == null || index < 0) {
-            showError("Select a song in \"Songs in playlist\" first.");
+    private void btnEditSongsClicked(ActionEvent actionEvent) {
+        Song song = songsList.getSelectionModel().getSelectedItem();
+        if (song == null) {
+            showError("Select a song first.");
             return;
         }
-        try {
-            playlistLogic.moveSongUp(playlist, index);
-            loadPlaylists();
-            musicPlayer.reset(); // this made so whenever the position of song changes, the actual song playlist will also change
-            songsInPlaylist.getSelectionModel().select(Math.max(index - 1, 0));   // keep the moved song selected
-        } catch (MyTunesException e) {
-            showError(e.getMessage());
-        }
+        openSongWindow(WindowMode.edit, song);
     }
 
-    @FXML
-    private void btnSongToPlaylist(ActionEvent actionEvent) {
-        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
-        Song song = songsList.getSelectionModel().getSelectedItem();
-        if (playlist == null || song == null) {
-            showError("Select a playlist on the left and a song on the right first.");
-            return;
-        }
-        try {
-            playlistLogic.addSongToPlaylist(playlist, song);
-            loadPlaylists();
-        } catch (MyTunesException e) {
-            showError(e.getMessage());
-        }
-    }
     @FXML
     private void btnDelSongsClicked(ActionEvent actionEvent) {
         Song song = songsList.getSelectionModel().getSelectedItem();
@@ -359,10 +338,27 @@ public class Controller {
     }
 
     @FXML
-    private void songsInPlaylistClicked(MouseEvent event) {
-        lastClickedSongTable = songsInPlaylist;
-        if (event.getClickCount() == 2) {
-            playClickedSong();
+    private void btnSongToPlaylist(ActionEvent actionEvent) {
+        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
+        Song song = songsList.getSelectionModel().getSelectedItem();
+        if (playlist == null || song == null) {
+            showError("Select a playlist on the left and a song on the right first.");
+            return;
+        }
+        try {
+            playlistLogic.addSongToPlaylist(playlist, song);
+            loadPlaylists();
+        } catch (MyTunesException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    @FXML
+    private void btnSearchClicked(ActionEvent actionEvent) {
+        try {
+            loadSongs();
+        } catch (MyTunesException e) {
+            showError(e.getMessage());
         }
     }
 
@@ -371,6 +367,42 @@ public class Controller {
         lastClickedSongTable = songsList;
         if (event.getClickCount() == 2) {
             playClickedSong();
+        }
+    }
+
+    private void playClickedSong() {
+        try {
+            playSelectedSong();
+        } catch (MyTunesException e) {
+            showError(e.getMessage());
+        }
+        updatePlayerInfo();
+    }
+
+//  Songs in playlist
+    @FXML
+    private void songsInPlaylistClicked(MouseEvent event) {
+        lastClickedSongTable = songsInPlaylist;
+        if (event.getClickCount() == 2) {
+            playClickedSong();
+        }
+    }
+
+    @FXML
+    private void btnUpClicked(ActionEvent actionEvent) {
+        Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
+        int index = songsInPlaylist.getSelectionModel().getSelectedIndex();
+        if (playlist == null || index < 0) {
+            showError("Select a song in \"Songs in playlist\" first.");
+            return;
+        }
+        try {
+            playlistLogic.moveSongUp(playlist, index);
+            loadPlaylists();
+            musicPlayer.reset(); // this made so whenever the position of song changes, the actual song playlist will also change
+            songsInPlaylist.getSelectionModel().select(Math.max(index - 1, 0));   // keep the moved song selected
+        } catch (MyTunesException e) {
+            showError(e.getMessage());
         }
     }
 
@@ -392,16 +424,6 @@ public class Controller {
             showError(e.getMessage());
         }
     }
-
-    @FXML
-    private void btnSearchClicked(ActionEvent actionEvent) {
-        try {
-            loadSongs();
-        } catch (MyTunesException e) {
-            showError(e.getMessage());
-        }
-    }
-
     @FXML
     private void btnDelSongPlaylstClicked(ActionEvent actionEvent) {
         Playlist playlist = playlistList.getSelectionModel().getSelectedItem();
@@ -417,16 +439,7 @@ public class Controller {
             showError(e.getMessage());
         }
     }
-
-    @FXML
-    private void btnEditSongsClicked(ActionEvent actionEvent) {
-        Song song = songsList.getSelectionModel().getSelectedItem();
-        if (song == null) {
-            showError("Select a song first.");
-            return;
-        }
-        openSongWindow(WindowMode.edit, song);
-    }
+//  errors and gui updates
 
     private boolean showConfirmation(String question) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
@@ -473,13 +486,13 @@ public class Controller {
             timeSlider.setValue(currentTime);
         }
     }
-
     private void loadPlaylists() throws MyTunesException {
         int index = playlistList.getSelectionModel().getSelectedIndex();  //remember which playlist is chosen
         allPlaylists.setAll(playlistLogic.getAllPlaylists());             //update playlist
         playlistList.getSelectionModel().select(index);                   //choose it again
         loadSongsInPlaylist();                                            //update table with songs in playlist
     }
+
     private void loadSongs() throws MyTunesException {
         allSongs.setAll(songLogic.searchSongs(filterFieldInput.getText()));
     }
@@ -493,14 +506,5 @@ public class Controller {
         }
 
         songsInPlaylistList.setAll(playlist.getSongs());
-    }
-
-    private void playClickedSong() {
-        try {
-            playSelectedSong();
-        } catch (MyTunesException e) {
-            showError(e.getMessage());
-        }
-        updatePlayerInfo();
     }
 }
