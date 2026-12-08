@@ -14,10 +14,6 @@ import java.util.List;
 public class SongLogic {
     private final DBSongLogic dbSongLogic = new DBSongLogic();
 
-    public List<Song> getAllSongs() throws MyTunesException {
-        return dbSongLogic.getAllSongs();
-    }
-
     // Finds the songs where the title or the artist contains the search text.
     // Upper/lower case doesn't matter. Empty search text = all songs.
     public List<Song> searchSongs(String searchText) throws MyTunesException {
