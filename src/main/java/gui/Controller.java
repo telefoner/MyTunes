@@ -1,7 +1,12 @@
 package gui;
 
+<<<<<<< Updated upstream
 import be.Playlist;
 import be.Song;
+=======
+import be.Song;
+import bll.SongLogic;
+>>>>>>> Stashed changes
 import javafx.animation.RotateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -50,7 +55,11 @@ public class Controller {
     private TableView<Song> songsInPlaylist;
 
     @FXML
+<<<<<<< Updated upstream
     private TableView<Song> songsList;
+=======
+    public TableView<Song> songsList;
+>>>>>>> Stashed changes
 
     @FXML
     private Label songLbl;
@@ -65,7 +74,42 @@ public class Controller {
     private Label songTime;
 
     @FXML
+<<<<<<< Updated upstream
+=======
+    private Button upBtn;
+
+    @FXML
+    private Button downbtn;
+
+    @FXML
+    private Button newBtn;
+
+    @FXML
+    private Button btnEdit;
+
+    @FXML
+>>>>>>> Stashed changes
     private Circle vinyl;
+    private SongLogic songManager = new SongLogic();
+
+    private void loadSongs() {
+
+        try {
+            ObservableList<Song> songs =
+                    FXCollections.observableArrayList(
+                            songManager.getAllSongs()
+                    );
+
+            songsList.setItems(songs);
+
+            System.out.println("Songs loaded successfully!");
+
+        } catch (Exception e) {
+
+            System.out.println("Could not load songs!");
+            e.printStackTrace();
+        }
+    }
 
     public void songDuration() {
         //songTime.setText(getFormatedDuration());
@@ -130,8 +174,13 @@ public class Controller {
 
     }
 
+<<<<<<< Updated upstream
     @FXML
     private void btnNextSong(ActionEvent actionEvent) {
+=======
+    public void btnNextSong(ActionEvent actionEvent) {
+
+>>>>>>> Stashed changes
     }
 
     @FXML
@@ -185,6 +234,7 @@ public class Controller {
         openPlaylistWindow(WindowMode.edit);
     }
 
+<<<<<<< Updated upstream
     @FXML
     private void btnDelSongPlaylstClicked(ActionEvent actionEvent) {
     }
@@ -201,4 +251,6 @@ public class Controller {
         alert.setContentText(message);
         alert.showAndWait();
     }
+=======
+>>>>>>> Stashed changes
 }

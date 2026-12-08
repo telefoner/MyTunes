@@ -2,6 +2,7 @@ package dal;
 
 import com.microsoft.sqlserver.jdbc.SQLServerDataSource;
 
+<<<<<<< Updated upstream
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.sql.Connection;
@@ -42,3 +43,22 @@ public class DBConnector {
 
     }
 }
+=======
+import java.sql.Connection;
+import java.sql.SQLException;
+
+public class DBConnector {
+    private final SQLServerDataSource ds = new SQLServerDataSource();
+    public DBConnector() {
+        ds.setServerName("EASV-DB4");
+        ds.setPortNumber(1433);
+        ds.setDatabaseName("YOUR_PREFIX_TicTacToe");
+        ds.setUser("YOUR_USERNAME");
+        ds.setPassword("YOUR_PASSWORD");
+        ds.setTrustServerCertificate(true);
+    }
+    public Connection getConnection() throws SQLException {
+        return ds.getConnection();
+    }
+}
+>>>>>>> Stashed changes
