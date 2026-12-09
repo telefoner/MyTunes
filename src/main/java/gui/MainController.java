@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Optional;
 
 
-public class Controller {
+public class MainController {
 
     @FXML
     private TableColumn<Song, String> titleColumnSongs;
@@ -223,7 +223,7 @@ public class Controller {
         try {
             musicPlayer.next();
         } catch (MyTunesException e) {
-            e.printStackTrace();
+            showError(e.getMessage());
         }
         updatePlayerInfo();
     }
@@ -233,7 +233,7 @@ public class Controller {
         try {
             musicPlayer.previous();
         } catch (MyTunesException e) {
-            e.printStackTrace();
+            showError(e.getMessage());
         }
         updatePlayerInfo();
     }

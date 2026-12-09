@@ -17,9 +17,9 @@ public class Main extends Application {
         try {
             DBConnectionSettler.setConnection();
         } catch (MyTunesException e) {
-            System.out.println(e.getMessage());
+            MainController.showError(e.getMessage());
         }
-        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("hello-view.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("main-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 900, 600);
         stage.setTitle("MyTunes");
         stage.setScene(scene);

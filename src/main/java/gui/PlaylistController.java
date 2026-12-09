@@ -11,7 +11,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 public class PlaylistController {
-    private Controller.WindowMode mode;
+    private MainController.WindowMode mode;
 
     @FXML
     private TextField inputPlaylistName;
@@ -29,10 +29,10 @@ public class PlaylistController {
 
     PlaylistLogic playlistLogic = new PlaylistLogic();
 
-    public void setMode(Controller.WindowMode mode, Stage stage, Playlist playlist) {
+    public void setMode(MainController.WindowMode mode, Stage stage, Playlist playlist) {
         this.mode = mode;
         this.playlist = playlist;
-        if (mode == Controller.WindowMode.create) {
+        if (mode == MainController.WindowMode.create) {
             stage.setTitle("Add a playlist");
         } else {
             stage.setTitle("Edit existing playlist");
@@ -44,18 +44,22 @@ public class PlaylistController {
     @FXML
     public void btnSaveClicked(ActionEvent actionEvent) throws MyTunesException {
         String name = inputPlaylistName.getText();
-        if (mode == Controller.WindowMode.create) {
+        try {
+            if (mode == MainController.WindowMode.create) {
 
-            Playlist newPlaylist = new Playlist(
-                    name
-            );
-            playlistLogic.createPlaylist(newPlaylist);
+                Playlist newPlaylist = new Playlist(
+                        name
+                );
+                playlistLogic.createPlaylist(newPlaylist);
 
-        } else {
-            playlist.setName(name);
-            playlistLogic.renamePlaylist(playlist);
+            } else {
+                playlist.setName(name);
+                playlistLogic.renamePlaylist(playlist);
+            }
+            ((Stage) btnSave.getScene().getWindow()).close();
+        } catch (MyTunesException e) {
+            MainController.showError(e.getMessage());
         }
-        ((Stage)btnSave.getScene().getWindow()).close();
     }
 
     @FXML
