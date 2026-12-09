@@ -80,7 +80,7 @@
                </opaqueInsets>
             </VBox>
 
-            <Label fx:id="songTime" prefHeight="19.0" prefWidth="51.0" text="0:00" textFill="#b7bbb4">
+            <Label fx:id="songTime" prefHeight="19.0" prefWidth="55.0" text="0:00" textFill="#b7bbb4">
                <font>
                   <Font name="Century Gothic" size="15.0" />
                </font>
@@ -262,7 +262,7 @@
                   <Font name="Century Gothic" size="15.0" />
                </font>
                <HBox.margin>
-                  <Insets left="37.0" top="6.0" />
+                  <Insets left="43.0" top="6.0" />
                </HBox.margin>
             </Button>
 
