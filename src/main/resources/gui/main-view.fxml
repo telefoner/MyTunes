@@ -262,7 +262,7 @@
                   <Font name="Century Gothic" size="15.0" />
                </font>
                <HBox.margin>
-                  <Insets left="43.0" top="6.0" />
+                  <Insets left="37.0" top="6.0" />
                </HBox.margin>
             </Button>
 
