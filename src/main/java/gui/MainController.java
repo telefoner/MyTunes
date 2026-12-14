@@ -205,7 +205,7 @@ public class MainController {
         try {
             if (musicPlayer.isPlaying()) {
                 musicPlayer.pause();
-            } else if (musicPlayer.getCurrentSong() != null) {
+            } else if (musicPlayer.hasSong()) {
                 musicPlayer.resume();
             } else {
                 playSelectedSong();
