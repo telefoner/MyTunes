@@ -122,6 +122,7 @@ public class MainController {
             stage.setOnHidden(event -> {
                 try {
                     loadSongs();
+                    loadPlaylists();
                 } catch (MyTunesException e) {
                     showError(e.getMessage());
                 }
